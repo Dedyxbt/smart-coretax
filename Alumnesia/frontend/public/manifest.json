@@ -1,0 +1,27 @@
+{
+  "short_name": "Alumnesia",
+  "name": "Alumnesia — Reuni Digital Alumni Indonesia",
+  "description": "Temukan alumni sekolah Anda se-Indonesia. Chat, video call, meeting, dan berbagi cerita bersama komunitas seangkatan.",
+  "icons": [
+    {
+      "src": "https://api.dicebear.com/7.x/shapes/svg?seed=alumnesia&backgroundColor=E06C53",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#E06C53",
+  "background_color": "#FDFBF7",
+  "categories": ["social", "education", "communication"],
+  "lang": "id",
+  "shortcuts": [
+    { "name": "Beranda", "url": "/feed" },
+    { "name": "Chat", "url": "/chat" },
+    { "name": "Karir", "url": "/jobs" },
+    { "name": "Reuni", "url": "/events" }
+  ]
+}

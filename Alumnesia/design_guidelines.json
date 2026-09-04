@@ -1,0 +1,101 @@
+{
+  "theme": "Light theme preferred, warm, nostalgic, and approachable. Distinctly Indonesian community vibe.",
+  "colors": {
+    "primary": "#E06C53",
+    "primary_hover": "#C65D47",
+    "secondary": "#F4A261",
+    "background": "#FDFBF7",
+    "surface": "#FFFFFF",
+    "surface_glass": "bg-white/80 backdrop-blur-xl border border-white/40",
+    "text_primary": "#1F2937",
+    "text_secondary": "#4B5563",
+    "border": "#E5E7EB",
+    "error": "#EF4444",
+    "success": "#10B981"
+  },
+  "typography": {
+    "fonts_to_install": [
+      "@fontsource/outfit",
+      "@fontsource/plus-jakarta-sans"
+    ],
+    "heading_font": "Outfit, sans-serif",
+    "body_font": "Plus Jakarta Sans, sans-serif",
+    "heading_classes": "font-sans font-bold tracking-tight text-gray-900",
+    "body_classes": "font-sans text-gray-700 leading-relaxed",
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tighter",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl tracking-tight",
+      "h3": "text-xl sm:text-2xl",
+      "body": "text-base md:text-lg",
+      "small": "text-sm tracking-wide text-gray-500 uppercase"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "soft_card": "shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+      "hover_card": "shadow-[0_20px_40px_rgb(0,0,0,0.08)] -translate-y-1 transition-transform duration-300"
+    },
+    "borders": {
+      "subtle": "border border-gray-100",
+      "radius": "rounded-2xl or rounded-3xl for larger containers"
+    },
+    "interactions": "Hover states must lift cards slightly and increase shadow. Buttons must scale down (active:scale-95) on click."
+  },
+  "layouts": {
+    "feed": "Main feed in center (col-span-12 lg:col-span-7), sidebars for profile/alumni suggestions (col-span-12 lg:col-span-5). Mobile first responsive.",
+    "discovery": "Bento grid for alumni discovery. Use dense grid for search results.",
+    "header": "Sticky glassmorphism header (bg-white/80 backdrop-blur-xl). Never fully transparent over content."
+  },
+  "components": {
+    "buttons": "Pill-shaped (rounded-full) or soft rounded (rounded-xl). Primary button uses #E06C53. Hover state must be darker hue, focus ring required.",
+    "cards": "Cardless or very soft shadow. Avoid standard bordered boxes where possible. Use #FFFFFF against #FDFBF7 background for natural depth.",
+    "inputs": "Shadcn UI inputs with rounded-xl, light grey background on idle, white background with primary colored ring on focus.",
+    "chat": "Bubbles must be distinct. User: Primary color bg, White text. Other: Gray-100 bg, Dark text. Add subtle tail to bubbles.",
+    "video_call": "Immersive fullscreen or large grid for group calls. Overlay controls with glassmorphism."
+  },
+  "motion": {
+    "page_transitions": "Framer motion fade in and slight slide up (y: 20 to 0).",
+    "stagger_lists": "Feed items and search results must stagger in sequentially."
+  },
+  "accessibility": {
+    "contrast": "Ensure text over primary buttons is pure white. Gray text must be at least text-gray-500 for WCAG AA.",
+    "testing": "All interactive elements MUST include data-testid attributes (e.g., data-testid=\"login-submit-button\")."
+  },
+  "media": {
+    "image_urls": {
+      "hero_indonesian_students": "https://images.pexels.com/photos/29599422/pexels-photo-29599422.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "video_call_meeting": "https://images.pexels.com/photos/4126704/pexels-photo-4126704.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "school_building": "https://images.unsplash.com/photo-1603958956194-cf9718dba4b1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTN8MHwxfHNlYXJjaHwyfHxzY2hvb2wlMjBidWlsZGluZyUyMG1vZGVybnxlbnwwfHx8fDE3ODc3MDg2MDZ8MA&ixlib=rb-4.1.0&q=85",
+      "alumni_gathering": "https://images.pexels.com/photos/32218913/pexels-photo-32218913.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+    },
+    "icons": "Use lucide-react for all standard icons, ensuring 24px default size, stroke-width 2."
+  },
+  "instructions_to_main_agent": [
+    "Design a friendly, warm UI for Indonesian alumni. It must feel community-oriented, not like a sterile corporate SaaS.",
+    "Install and use 'Plus Jakarta Sans' for body and 'Outfit' for headings to give it a distinct, localized feel.",
+    "Build the core pages: Login (with Social), Multi-level Education Profile onboarding (SD, SMP, SMA, Kuliah), Main Feed, Alumni Discovery/Search, 1-on-1 Chat, and a Video Call/Meeting room view (Jitsi embed or custom UI layout).",
+    "When building the Multilevel Education profile, structure the inputs clearly with autocomplete styling for Indonesian schools.",
+    "Use glassmorphism (backdrop-blur-xl bg-white/80) for sticky headers, navigation bars, and video call floating controls.",
+    "Ensure all buttons, inputs, and clickable items have data-testid attributes.",
+    "The page background should be a warm off-white (#FDFBF7), with content cards being pure white (#FFFFFF) to create soft depth.",
+    "Do NOT center align text globally. Left align paragraphs and inputs.",
+    "Implement soft hover effects on feed cards and profile cards (-translate-y-1 and shadow-lg).",
+    "Use Framer Motion to stagger lists in the feed and alumni discovery."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. Make creative, distinctive frontends that surprise and delight.",
+    "Do not use generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur).",
+    "You MUST NOT apply universal transition (e.g., transition: all). Add transitions for specific properties.",
+    "You MUST NOT center align the app container. Do not add .App { text-align: center; }.",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style.",
+    "NEVER use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, custom cursors, selection states, and loading animations separate good from extraordinary.",
+    "Never use placeholder URLs (via.placeholder.com etc). Use provided images.",
+    "Prioritize using pre-existing components from src/components/ui.",
+    "Use sonner for toasts."
+  ]
+}

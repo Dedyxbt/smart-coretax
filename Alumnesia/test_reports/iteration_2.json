@@ -1,0 +1,61 @@
+{
+  "summary": "Iteration 2 full test: 30 pytest backend tests (object storage upload/download, groups CRUD+membership+messages, events+RSVP, notifications) all PASSED. Frontend Playwright verified: notification bell + badge + mark-all-read + navigate-on-click, nav-groups/nav-events, Groups page (3 tabs, create dialog, open group, leave/join), GroupChat (send/render message, back button), Events (create dialog, RSVP going/maybe), Feed real file upload -> post with image renders from /api/files, Profile picture upload persists after save, mobile nav shows 5 items. No blocking bugs found; only minor UI/a11y/security-hardening issues.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/files/{path}", "issue": "No authentication enforced. `auth`/`authorization` params are read into `_` and discarded, so ANY unauthenticated caller with the URL can fetch any uploaded file (verified: 200 with no Authorization header). Acceptable only if intentionally public; otherwise validate the token."},
+      {"endpoint": "POST /api/upload, GET /api/files/{path}", "issue": "Uses blocking `requests` (sync) calls inside async endpoints (init_storage/put_object/get_object). A 120s PUT blocks the event loop and can stall the whole backend. Wrap in run_in_threadpool or use httpx.AsyncClient."},
+      {"endpoint": "POST /api/groups/{id}/leave", "issue": "Returns 200 {ok:true} even for a non-existent group_id (no 404 check, unlike /join). Minor inconsistency."},
+      {"endpoint": "POST /api/groups/{id}/messages", "issue": "No notification is created for other group members, so group chat activity is invisible in the notification bell (spec mentions message notifications). Confirm if intended."},
+      {"endpoint": "POST /api/upload", "issue": "MIME type is derived from filename extension only; file bytes are never sniffed. A renamed .exe -> .png passes validation and is stored/served as image/png."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Feed composer", "issue": "Duplicate image preview: ImageUpload already renders its own preview, and Feed.js additionally renders `{imageUrl && <img alt='preview'>}` (line 96). Verified 2 img[alt='preview'] elements after one upload, creating a large redundant blank block above the Foto button.", "selector": "img[alt=\"preview\"]", "priority": "MEDIUM"},
+      {"component": "Groups / Events create dialogs", "issue": "Console a11y warning on every open: 'Missing `Description` or `aria-describedby={undefined}` for {DialogContent}'. Add DialogDescription.", "selector": "[data-testid=\"new-group-btn\"], [data-testid=\"new-event-btn\"]", "priority": "LOW"},
+      {"component": "Groups.js leave button", "issue": "Icon-only leave button (LogOut) with no aria-label/tooltip - unclear intent and inaccessible to screen readers.", "selector": "[data-testid^=\"leave-group-\"]", "priority": "LOW"},
+      {"component": "Feed post image", "issue": "`max-h-96 w-full object-cover` stretches/crops small images to full card width (a 100x100 upload rendered as a ~400px-tall full-width block). Consider max-w with object-contain.", "selector": "article img", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Create post", "issue": "publish() awaits the synchronous LLM call POST /api/ai/moderate before POST /api/posts; end-to-end submit took ~10-20s in testing with only a 'Mengirim...' label. On a first attempt with a 3s wait the post silently never appeared. Recommend optimistic posting or async moderation, plus a visible spinner/timeout.", "affected_selectors": ["[data-testid=\"post-submit\"]"]}
+    ],
+    "design_issues": [
+      {"screen": "Events create dialog", "issues": ["Uses the browser's native <input type='datetime-local'> (data-testid='event-date') instead of the shadcn Calendar/date-picker used elsewhere in the app - inconsistent look across browsers"]},
+      {"screen": "GroupChat (/groups/:id)", "issues": ["Message pane has a fixed tall height; with 1-2 messages ~650px of empty white space is shown between the header and the input bar"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/conftest.py",
+    "/app/backend/tests/test_iteration2.py",
+    "/app/test_reports/pytest/iteration2.xml"
+  ],
+  "action_items": [
+    "Remove the duplicate image preview in Feed.js (line ~96) since ImageUpload already renders a preview",
+    "Decide on /api/files auth: either enforce the token or document the URLs as public-by-obscurity",
+    "Move blocking requests calls in the Object Storage helpers off the event loop (run_in_threadpool / httpx async)",
+    "Add DialogDescription to the Groups and Events create dialogs to clear the aria-describedby warning",
+    "Make post creation not block on /api/ai/moderate (or show a clear progress state); current ~10-20s submit feels broken",
+    "Add 404 handling to POST /api/groups/{id}/leave for consistency with /join",
+    "Optional: replace native datetime-local in Events with the shadcn date picker",
+    "Refactor: /app/backend/server.py is 974 lines - split into routers (auth, posts, groups, events, storage, notifications)"
+  ],
+  "critical_code_review_comments": [
+    "server.py: download_file() accepts `auth`/`authorization` and immediately throws them away (`_ = auth or authorization`) - this is a silent auth bypass on all uploaded media.",
+    "server.py: init_storage/put_object/get_object use the blocking `requests` library with 60-120s timeouts inside async FastAPI handlers, which serializes the whole event loop during uploads.",
+    "server.py: upload_file trusts the client-supplied filename extension to set Content-Type; no magic-byte validation.",
+    "server.py exceeds the 700-line guideline (974 lines) - split into APIRouter modules.",
+    "Feed.js renders the uploaded-image preview twice (ImageUpload's internal preview + its own conditional img)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/conftest.py",
+    "/app/backend/tests/test_iteration2.py"
+  ],
+  "success_rate": {"backend": "100% (30/30 pytest)", "frontend": "100% of tested flows functional (minor UI polish issues only)"},
+  "seed_data_creation": "Registered throwaway users TEST_qa_*@example.com and TEST_ui_*@example.com (password testing123) for cross-user notification/group tests. Created TEST_ prefixed groups, group messages, events, posts (incl. one post with an uploaded image) and uploaded 2 PNG files to object storage under alumnesia/uploads/user_ea93699e77e3/. test@example.com's avatar was replaced with an uploaded test PNG and its education set remains SMA/SMK - SMA Negeri 1 Jakarta - 2015.",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "test_credentials": "test@example.com / testing123 (from /app/memory/test_credentials.md). Second users are auto-registered by tests/conftest.py.",
+  "context_for_next_testing_agent": "Backend regression suite for iteration 2 lives at /app/backend/tests/test_iteration2.py with shared fixtures (user1 = login of test@example.com, user2 = freshly registered) in /app/backend/tests/conftest.py. Note: posts use the field `user_id` (not author_id). Groups.create() in the UI navigates straight to /groups/:id after submit, so don't expect to stay on the tabs page. Object storage (Emergent) is live and working; uploaded URLs are publicly fetchable without a token. Iteration 1 flows were not re-verified this round.",
+  "rca_of_the_issue": "No functional defect found. The one apparent failure during testing (a post-with-image not appearing) was a test-timing artifact: Feed.publish() awaits the LLM-backed /api/ai/moderate call before creating the post, which takes ~10-20s; with a longer wait the post and its /api/files image rendered correctly (naturalWidth=100)."
+}
