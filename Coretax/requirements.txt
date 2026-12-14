@@ -1,3 +1,5 @@
-﻿streamlit
-pandas
-openpyxl
+streamlit>=1.35
+pandas>=2.0
+openpyxl>=3.1
+lxml>=5.0
+xlrd>=2.0.1
